@@ -17,18 +17,28 @@ This repository extends that foundation for intermediate use with custom agents,
 
 ## Agents and subagents
 
-This repository includes two custom agents under `.github/agents/`:
+This repository includes four custom agents under `.github/agents/`:
 
+- **Legacy Risk Mapper** is a user-invocable read-only agent. It maps contracts, decision paths, and coverage gaps and cannot edit files or run commands.
 - **Modernization Lead** is a user-invocable orchestration agent. It can read, search, edit, run checks, and delegate analysis.
-- **Legacy Risk Analyst** is a hidden read-only subagent. It maps contracts, invariants, and test gaps but cannot edit files or run commands.
+- **Legacy Risk Analyst** is a hidden read-only subagent. It maps contracts, invariants, and test gaps for the lead but cannot edit files or run commands.
+- **Diff Reviewer** is a user-invocable non-editing agent. It reads the git diff directly and runs validation commands, but has no edit tool and cannot resolve its own findings.
 
-This separation keeps the analysis context focused and limits the specialist's capabilities to its role. The parent agent remains responsible for the edit-test-review loop and stops at a human approval gate before another concept moves.
+Read-only agents replace Ask mode for the analysis and review stages, which keeps explicit file context attached to the request while still preventing edits.
+
+This separation keeps the analysis context focused and limits each specialist's capabilities to its role. The parent agent remains responsible for the edit-test-review loop and stops at a human approval gate before another concept moves.
 
 Select **Modernization Lead** from the agent picker for an open-ended modernization request, or run `/03-extract-small-diff`, which selects it automatically.
 
+## Running the whole loop
+
+`.github/skills/refactor-at-scale/` packages the five stages, the human gates between them, and the recovery paths as one skill. Use it when you want the sequence enforced rather than remembered.
+
+The skill never chooses which boundary to pin or which concept to extract. Those gates stay with the person who owns the behavior.
+
 ## Example 1: Map behavior without editing
 
-Use Ask mode when you need understanding rather than generated changes.
+Use the read-only **Legacy Risk Mapper** when you need understanding rather than generated changes.
 
 This is the repository-scale equivalent of the official tutorial's recommendation to use Copilot to explain selected code before changing it. Here, both the implementation and tests are included so the explanation covers executable behavior as well as syntax.
 
@@ -104,7 +114,7 @@ Avoid responding to a local failure with another broad refactor. The failed chec
 
 ## Example 5: Review the diff
 
-Use Copilot as an additional reviewer, not as the source of approval.
+Use Copilot as an additional reviewer, not as the source of approval. Run `/04-review-diff` in a new conversation so the reviewer does not carry the context that produced the change, or use the raw prompt below.
 
 This implements the tutorial's guidance to assess Copilot's suggestion and check that revised code runs without errors and produces the correct result. The layered checks below add repository-specific evidence beyond the focused characterization test.
 
